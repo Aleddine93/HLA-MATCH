@@ -7,7 +7,7 @@ Static PWA (`index.html`) + Supabase (database, auth, push edge function).
 index.html                      the whole app (HTML + CSS + JS; lowercase for case-sensitive hosts)
 sw.js, manifest.webmanifest     offline / installable app + push display
 _headers, _redirects            Netlify/Cloudflare hosting rules
-icons/, blow.mp3                assets
+icons/, blow.mp3                uploaded SVG icon, wordmark, platform PNG icons and audio
 data.sql                        the ENTIRE database (tables, security, functions, reminder schedule)
 supabase/functions/send-push/   edge function that sends the reminders
 ```

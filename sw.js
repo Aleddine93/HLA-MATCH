@@ -1,8 +1,8 @@
 /* Football Organisation — service worker.
    Goal: always show the NEWEST version of the app when online, and still open when offline.
    It never stores anything from Supabase or other websites (so logins and data are never cached). */
-const CACHE = "hf-league-v5";            // change this number if you ever want to force a full refresh
-const FILES = ["./", "./index.html", "./manifest.webmanifest", "./icons/icon-192.png", "./icons/icon-512.png", "./blow.mp3"];
+const CACHE = "hf-league-v6";            // change this number if you ever want to force a full refresh
+const FILES = ["./", "./index.html", "./manifest.webmanifest", "./icons/logo.svg?v=2", "./icons/wordmark.svg", "./icons/icon-32.png?v=2", "./icons/icon-192.png?v=2", "./icons/icon-512.png?v=2", "./icons/icon-maskable-192.png?v=2", "./icons/icon-maskable-512.png?v=2", "./icons/apple-touch-icon.png?v=2", "./blow.mp3"];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).catch(() => {}));
@@ -35,8 +35,8 @@ self.addEventListener("push", e => {
     body: d.body || "",
     tag: d.tag || "hf-league",            // same tag as the in-app alerts, so you never get a duplicate
     renotify: true,
-    icon: "./icons/icon-192.png",
-    badge: "./icons/icon-192.png",
+    icon: "./icons/icon-192.png?v=2",
+    badge: "./icons/icon-192.png?v=2",
     data: { url: d.url || "./index.html" }
   }));
 });

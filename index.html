@@ -5,8 +5,9 @@
 <meta name="theme-color" content="#21426d">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://mzhayosufqcxxianuodx.supabase.co" crossorigin><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<link rel="icon" type="image/svg+xml" href="icons/logo.svg">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/svg+xml" href="icons/logo.svg?v=2">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/icon-32.png?v=2">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=2">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Football Organisation">
 <title>Football Organisation</title>
@@ -51,7 +52,7 @@ button.big{padding:16px 28px;font-size:16px;border-radius:16px}
 .logo-mark{left:0;width:25%;transform-origin:center;transition:transform .5s}
 .logo-word{left:32.4%;right:0}
 .logo-mark img,.logo-word img{position:absolute;top:0;display:block;height:100%;max-width:none;object-fit:fill}
-.logo-mark img{left:0;width:400%}
+.logo-mark img{left:0;width:100%;object-fit:contain}
 .logo-word img{left:-47.9%;width:147.9%}
 .brand:hover .logo-mark{transform:rotate(360deg) scale(1.08)}
 .top-actions{display:flex;gap:8px}
@@ -316,11 +317,11 @@ body{min-height:100vh;min-height:100dvh;overflow-x:hidden}
 </style>
 </head>
 <body>
-<div id="splash"><div class="sb"><div class="logo"><span class="logo-art"><span class="logo-mark"><img src="icons/logo.svg" alt="Hochdorf Laboratories"></span><span class="logo-word" aria-hidden="true"><img src="icons/logo.svg" alt=""></span></span></div></div><div style="text-align:center">FOOTBALL<small>ORGANISATION</small></div><div class="sp"></div></div>
+<div id="splash"><div class="sb"><div class="logo"><span class="logo-art"><span class="logo-mark"><img src="icons/logo.svg?v=2" alt="Hochdorf Laboratories"></span><span class="logo-word" aria-hidden="true"><img src="icons/wordmark.svg" alt=""></span></span></div></div><div style="text-align:center">FOOTBALL<small>ORGANISATION</small></div><div class="sp"></div></div>
 <div id="auth" hidden></div>
 <div id="admin" hidden></div>
 <div id="app" hidden>
-<header class="topbar"><div class="topbar-in"><div class="brand"><div class="logo"><span class="logo-art"><span class="logo-mark"><img src="icons/logo.svg" alt="Hochdorf Laboratories"></span><span class="logo-word" aria-hidden="true"><img src="icons/logo.svg" alt=""></span></span></div><div>FOOTBALL<small>ORGANISATION</small></div></div><div class="top-actions"><button class="secondary bell" onclick="openNotifications()" title="Notifications" aria-label="Notifications"><svg class="ic" viewBox="0 0 24 24" style="vertical-align:-4px"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/></svg><b class="badge" id="bellN" hidden></b></button><div class="user-chip"><div class="avatar-sm" id="uAv"></div><span id="uName"></span></div><button class="secondary" onclick="logout()" title="Log out"><svg class="ic" viewBox="0 0 24 24" style="vertical-align:-4px"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg> <span>Log out</span></button></div></div></header>
+<header class="topbar"><div class="topbar-in"><div class="brand"><div class="logo"><span class="logo-art"><span class="logo-mark"><img src="icons/logo.svg?v=2" alt="Hochdorf Laboratories"></span><span class="logo-word" aria-hidden="true"><img src="icons/wordmark.svg" alt=""></span></span></div><div>FOOTBALL<small>ORGANISATION</small></div></div><div class="top-actions"><button class="secondary bell" onclick="openNotifications()" title="Notifications" aria-label="Notifications"><svg class="ic" viewBox="0 0 24 24" style="vertical-align:-4px"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/></svg><b class="badge" id="bellN" hidden></b></button><div class="user-chip"><div class="avatar-sm" id="uAv"></div><span id="uName"></span></div><button class="secondary" onclick="logout()" title="Log out"><svg class="ic" viewBox="0 0 24 24" style="vertical-align:-4px"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg> <span>Log out</span></button></div></div></header>
 <main class="wrap">
  <nav id="nav"></nav>
  <section id="view"></section>
@@ -923,7 +924,7 @@ function togglePw(btn){const i=btn.parentElement.querySelector("input");i.type=i
 function authHTML(){
  const su=authMode==="signup",fg=authMode==="forgot",rs=authMode==="reset",pwField=(name,label,ac,extra="")=>`<label>${label}<div class="pw"><input type="password" name="${name}" autocomplete="${ac}" required ${extra}><button type="button" class="eye" onclick="togglePw(this)">Show</button></div></label>`;
  return `<div class="auth-shell"><aside class="auth-side">
-  <div class="brand"><div class="logo"><span class="logo-art"><span class="logo-mark"><img src="icons/logo.svg" alt="Hochdorf Laboratories"></span><span class="logo-word" aria-hidden="true"><img src="icons/logo.svg" alt=""></span></span></div><div>FOOTBALL<small>ORGANISATION</small></div></div>
+  <div class="brand"><div class="logo"><span class="logo-art"><span class="logo-mark"><img src="icons/logo.svg?v=2" alt="Hochdorf Laboratories"></span><span class="logo-word" aria-hidden="true"><img src="icons/wordmark.svg" alt=""></span></span></div><div>FOOTBALL<small>ORGANISATION</small></div></div>
   <div><h1>Build your winning side.</h1><p class="lead">Availability, fair ratings and balanced teams — all in one place.</p>
    <div class="feats"><div class="feat" style="--i:0"><i>⚡</i><div><b>Balanced teams in one tap</b><span>Ratings are spread fairly across both sides</span></div></div><div class="feat" style="--i:1"><i>✅</i><div><b>Weekly availability</b><span>See who's in before you pick the teams</span></div></div><div class="feat" style="--i:2"><i>🏆</i><div><b>Player cards &amp; match history</b><span>Ratings, lineups and scores at a glance</span></div></div></div></div>
   <svg class="auth-pitch" viewBox="0 0 340 220"><rect x="4" y="4" width="332" height="212" rx="8"/><path d="M170 4v212"/><circle cx="170" cy="110" r="36"/><path d="M4 62h48v96H4M336 62h-48v96h48"/></svg>
@@ -1131,7 +1132,7 @@ async function adminLoad(){
  if(av.error)throw av.error;adminState.avail=new Set((av.data||[]).map(x=>x.player_id));adminState.hadTeams=!!(wk&&wk.data&&wk.data.teams);adminState.availDate=d}
 function adminRender(){
  const S=adminState.s,days=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],today=ymd(new Date()),P=adminState.players;
- document.getElementById("admin").innerHTML=`<header class="topbar"><div class="topbar-in"><div class="brand"><div class="logo"><span class="logo-art"><span class="logo-mark"><img src="icons/logo.svg" alt="Hochdorf Laboratories"></span><span class="logo-word" aria-hidden="true"><img src="icons/logo.svg" alt=""></span></span></div><div>ADMINISTRATION<small>FOOTBALL ORGANISATION</small></div></div><div class="top-actions"><button class="secondary" onclick="leaveAdmin()">Log out</button></div></div></header>
+ document.getElementById("admin").innerHTML=`<header class="topbar"><div class="topbar-in"><div class="brand"><div class="logo"><span class="logo-art"><span class="logo-mark"><img src="icons/logo.svg?v=2" alt="Hochdorf Laboratories"></span><span class="logo-word" aria-hidden="true"><img src="icons/wordmark.svg" alt=""></span></span></div><div>ADMINISTRATION<small>FOOTBALL ORGANISATION</small></div></div><div class="top-actions"><button class="secondary" onclick="leaveAdmin()">Log out</button></div></div></header>
  <main class="wrap"><div class="page-head"><div><h2>Admin panel</h2><p class="muted small">Next match: <b>${esc(matchLabel(nextMatchDate()))}</b>${SCHED.date&&nextMatchDate()===SCHED.date?" (one-off date)":" (weekly schedule)"}</p></div></div>
  <div class="adm-grid">
   <div class="panel"><h3 class="adm-h">Match date &amp; time</h3><p class="muted small" style="margin:4px 0 0">Availability and teams are kept per match date, so a new date starts with a fresh list.</p>
