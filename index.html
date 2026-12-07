@@ -475,7 +475,7 @@ function playersGridHTML(){
  if(!db.players.length)return '<div class="empty" style="grid-column:1/-1"><div style="font-size:42px">👥</div><b style="color:var(--navy);font-size:18px">No players yet</b><div>Players appear here when they create an account, or add a guest.</div></div><div class="add-tile" onclick="openGuest()"><b>＋</b>Add player</div>';
  return list.map((x,i)=>playerRow(x.p,i)).join("")}
 function renderPlayersGrid(){document.getElementById("pgrid").innerHTML=playersGridHTML();const c=document.getElementById("pcount");if(c)c.textContent=db.players.length+" players · ratings 1–99"}
-function playersView(){return `<div class="page-head"><div><h2>Players</h2><p class="muted small" id="pcount">${db.players.length} players · ratings 1–99</p></div><div class="actions">${legacyBtn()}<button onclick="openGuest()">＋ Add player</button></div></div>
+function playersView(){return `<div class="page-head"><div><h2>Players</h2><p class="muted small" id="pcount">${db.players.length} players · ratings 1–99</p></div><div class="actions">${legacyBtn()}<button onclick="openGuest()">＋ Add Guest</button></div></div>
 <div class="toolbar"><div class="search">${ICONS.search}<input type="text" placeholder="Search players…" value="${esc(ui.q)}" oninput="ui.q=this.value;renderPlayersGrid()"></div><select onchange="ui.sort=this.value;renderPlayersGrid()"><option value="ovr" ${ui.sort==="ovr"?"selected":""}>Highest rated</option><option value="name" ${ui.sort==="name"?"selected":""}>Name A–Z</option><option value="recent" ${ui.sort==="recent"?"selected":""}>Recently added</option></select></div>
 <div class="gold-grid" id="pgrid">${playersGridHTML()}</div>`}
 function availabilityView(){
@@ -903,7 +903,7 @@ async function ensurePlayer(u){
 /* one-time import of the data that used to live only in this browser */
 const UUID_RE=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 function legacyData(){try{const d=JSON.parse(localStorage.getItem(KEY));return d&&Array.isArray(d.players)&&d.players.length&&!localStorage.getItem("hla_imported_v1")?d:null}catch(e){return null}}
-function legacyBtn(){return legacyData()?`<button class="secondary" onclick="importLegacy()">⬆ Import data from this browser</button>`:""}
+function legacyBtn(){return legacyData()?``:""}
 async function importLegacy(){
  const d=legacyData(),me=myPlayer();if(!d||!requireLogin("Please sign in first."))return;
  if(!confirm("Import "+d.players.length+" players and "+(d.history||[]).length+" saved matches from this browser into the shared database?\n\nThe old ratings are saved as YOUR ratings of those players (nobody rates themselves). Old passwords can't be moved: everyone creates an account once, and is matched to their player by name."))return;
