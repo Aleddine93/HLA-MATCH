@@ -26,11 +26,17 @@ create table if not exists public.players (
   base             jsonb,                                   -- starting ratings 1-99 (null for guests)
   votes            jsonb not null default '{}'::jsonb,
   photo            text,                                    -- small resized JPEG (data URL)
+  preferred_position text,
+  shirt_number    smallint check (shirt_number between 1 and 99),
+  bio             text,
   rating_override  jsonb,                                   -- rating set by the administrator only
   added_by         uuid references auth.users(id) on delete set null,
   created_at       timestamptz not null default now()
 );
 alter table public.players add column if not exists photo           text;    -- for databases created before these columns existed
+alter table public.players add column if not exists preferred_position text;
+alter table public.players add column if not exists shirt_number    smallint check (shirt_number between 1 and 99);
+alter table public.players add column if not exists bio             text;
 alter table public.players add column if not exists rating_override jsonb;
 
 create table if not exists public.weeks (                   -- generated teams for each match date
@@ -87,8 +93,18 @@ create table if not exists public.settings (
   match_day   smallint not null default 3 check (match_day between 0 and 6),    -- 0 = Sunday ... 6 = Saturday
   match_time  text not null default '19:00' check (match_time ~ '^([01][0-9]|2[0-3]):[0-5][0-9]$'),
   match_date  date,                                                              -- one-off date; null = weekly schedule
+  overall_balance_weight  smallint not null default 70 check (overall_balance_weight between 0 and 100),
+  skill_balance_weight    smallint not null default 30 check (skill_balance_weight between 0 and 100),
+  guest_rating            smallint not null default 50 check (guest_rating between 1 and 99),
+  match_duration_minutes  smallint not null default 90 check (match_duration_minutes between 10 and 300),
+  rating_window_hours     smallint not null default 48 check (rating_window_hours between 1 and 168),
   updated_at  timestamptz not null default now()
 );
+alter table public.settings add column if not exists overall_balance_weight smallint not null default 70 check (overall_balance_weight between 0 and 100);
+alter table public.settings add column if not exists skill_balance_weight smallint not null default 30 check (skill_balance_weight between 0 and 100);
+alter table public.settings add column if not exists guest_rating smallint not null default 50 check (guest_rating between 1 and 99);
+alter table public.settings add column if not exists match_duration_minutes smallint not null default 90 check (match_duration_minutes between 10 and 300);
+alter table public.settings add column if not exists rating_window_hours smallint not null default 48 check (rating_window_hours between 1 and 168);
 insert into public.settings (id) values (1) on conflict (id) do nothing;
 
 -- The administrator, recognised by account ID (single row). Invisible through the API.
@@ -256,6 +272,31 @@ drop trigger if exists guard_rating_override on public.players;
 create trigger guard_rating_override before insert or update on public.players
   for each row execute function public.guard_rating_override();
 
+-- Members can change only their own profile details. Guest creators can edit their guest.
+create or replace function public.guard_player_profile() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare me uuid := auth.uid();
+begin
+  if me is null or public.is_admin() then return new; end if;
+  if new.photo is distinct from old.photo
+     or new.preferred_position is distinct from old.preferred_position
+     or new.shirt_number is distinct from old.shirt_number
+     or new.bio is distinct from old.bio then
+    if old.user_id is distinct from me then
+      raise exception 'You can only change your own profile';
+    end if;
+  end if;
+  if new.name is distinct from old.name then
+    if old.user_id is distinct from me and not (old.guest and old.added_by = me) then
+      raise exception 'You can only change your own profile or a guest you added';
+    end if;
+  end if;
+  return new;
+end $$;
+drop trigger if exists guard_player_profile on public.players;
+create trigger guard_player_profile before update on public.players
+  for each row execute function public.guard_player_profile();
+
 -- ===== 6. FUNCTIONS CALLED BY THE APP (rpc) =========================================
 -- Admin: delete a profile for real (ratings, availability AND the login account).
 create or replace function public.admin_delete_player(pid uuid) returns void
@@ -356,7 +397,7 @@ select cron.schedule(
 select 'tables (expect 10)'        as check_name, count(*)::int as value from information_schema.tables
   where table_schema = 'public' and table_name in ('players','weeks','availability','matches','match_ratings','player_ratings','settings','admin_user','push_subscriptions','push_sent')
 union all select 'admin_user row (expect 1)',         count(*)::int from public.admin_user
-union all select 'player triggers (expect 3)',        count(*)::int from pg_trigger where tgname in ('lock_player_base','guard_player_user_id','guard_rating_override')
+union all select 'player triggers (expect 4)',        count(*)::int from pg_trigger where tgname in ('lock_player_base','guard_player_user_id','guard_rating_override','guard_player_profile')
 union all select 'rpc functions (expect 6)',          count(*)::int from information_schema.routines
   where routine_schema = 'public' and routine_name in ('is_admin','admin_delete_player','admin_list_members','admin_set_password','save_push_subscription','delete_push_subscription')
 union all select 'cron job (expect 1)',               count(*)::int from cron.job where jobname = 'hf-send-push';

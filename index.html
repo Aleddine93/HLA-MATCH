@@ -96,7 +96,7 @@ nav svg,.ic{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;
 .chk{width:32px;height:32px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;flex:none;color:#fff;font-size:13px;font-weight:900;transition:.3s}.step.done .chk{background:var(--good);border-color:var(--good)}.step.next .chk{border-color:var(--navy);color:var(--navy);animation:pulse 1.8s infinite}
 .step b{display:block}.step .go{margin-left:auto;color:var(--navy-4);font-weight:800}.step.done b{color:var(--muted);text-decoration:line-through;text-decoration-color:rgba(96,116,135,.5)}
 .toolbar{display:flex;gap:10px;margin-bottom:18px;flex-wrap:wrap}.search{position:relative;flex:1;min-width:200px}.search svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:18px;height:18px;color:var(--muted)}.search input[type=text]{padding-left:42px}
-input[type=text],input[type=number],input[type=date],select{background:#fff;color:var(--text);border:1px solid var(--line);border-radius:12px;padding:11px 13px;width:100%;outline:none;transition:border-color .2s,box-shadow .2s}
+input[type=text],input[type=number],input[type=date],select,textarea{background:#fff;color:var(--text);border:1px solid var(--line);border-radius:12px;padding:11px 13px;width:100%;outline:none;transition:border-color .2s,box-shadow .2s;font:inherit}
 input[type=text]:focus,input[type=number]:focus,input[type=date]:focus,select:focus{border-color:var(--navy);box-shadow:0 0 0 4px rgba(0,0,0,.13)}.toolbar select{width:auto;min-width:170px;cursor:pointer}
 label{display:grid;gap:6px;color:var(--muted);font-size:12px;font-weight:800;letter-spacing:.3px}.formgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}.formgrid .wide{grid-column:1/-1}
 .gold-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:26px 22px}
@@ -314,6 +314,7 @@ body{min-height:100vh;min-height:100dvh;overflow-x:hidden}
 .adm-row{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}.adm-row .nm{flex:1;min-width:0;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .adm-row .nm small{display:block;color:var(--muted);font-weight:600;font-size:12px}
 .adm-h{margin:0;font-size:19px;color:var(--navy)}
+
 </style>
 </head>
 <body>
@@ -338,11 +339,12 @@ const KEY="touchline_v1"; /* old browser-only storage: only read by the one-time
 /* === Paste your Supabase project values here (Project Settings → API) === */
 const SUPABASE_URL="https://mzhayosufqcxxianuodx.supabase.co", SUPABASE_ANON_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im16aGF5b3N1ZnFjeHhpYW51b2R4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU0MjgzNTAsImV4cCI6MjExMTAwNDM1MH0.8LVKIGTaVawAnIFkT8b2hM1QptI3sU-XUFP-_AppOC0";
 let SCHED={day:3,time:"19:00",date:null}; /* default: every Wednesday at 19:00 — the admin can change it (table "settings") */
+let BALANCE={overall:70,skill:30,guest:50,duration:90,ratingWindow:48};
 const ADMIN_ID="hleague",ADMIN_EMAIL="hleague@hla-admin.com"; /* the password is NOT in this file: it lives in Supabase Auth */
 function mHour(){return +SCHED.time.split(":")[0]}function mMin(){return +SCHED.time.split(":")[1]}
-function applySettings(r){if(!r)return;SCHED={day:Number(r.match_day),time:String(r.match_time||"19:00").slice(0,5),date:r.match_date||null}}
-const MATCH_MINUTES=90; /* a match lasts 1h30 */
-const RATE_WINDOW_H=48; /* players can rate for 48h after the final whistle */
+function applySettings(r){if(!r)return;SCHED={day:Number(r.match_day),time:String(r.match_time||"19:00").slice(0,5),date:r.match_date||null};BALANCE={overall:Number(r.overall_balance_weight??70),skill:Number(r.skill_balance_weight??30),guest:Number(r.guest_rating??50),duration:Number(r.match_duration_minutes??90),ratingWindow:Number(r.rating_window_hours??48)}}
+const MATCH_MINUTES=90; /* updated from settings after load */
+const RATE_WINDOW_H=48; /* updated from settings after load */
 function ymd(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
 function nextMatchDate(){const now=new Date();
  if(SCHED.date){const [y,m,dd]=SCHED.date.split("-").map(Number),o=new Date(y,m-1,dd,mHour(),mMin(),0);if(o>now)return SCHED.date} /* one-off date set by the admin (expires once it has started) */
@@ -449,7 +451,7 @@ const CARD_BG="data:image/webp;base64,UklGRkrTAABXRUJQVlA4WAoAAAAQAAAAkwIAIgQAQU
 /* EA FC-style card tiers: bronze 0–64, silver 65–74, gold 75+ (guests keep the gold card) */
 const SK_ABBR={Speed:"PAC",Shooting:"SHO",Passing:"PAS",Dribbling:"DRI",Defence:"DEF",Physical:"PHY"};
 const TIER_INK={gold:"#3a2d08",silver:"#23282f",bronze:"#2b1706"},TIER_TINT={silver:[.967,1.009,1.082],bronze:[.874,.551,.342]};
-function cardTier(p){if(p.guest)return"gold";const o=Math.round(overall(p));return o>=75?"gold":o>=65?"silver":"bronze"}
+function cardTier(p){return"gold"}
 function tierFilter(t){const m=TIER_TINT[t];if(!m)return"";return `<defs><filter id="tf${t}" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="${m.map(k=>[.2126,.7152,.0722].map(w=>(k*w).toFixed(4)).join(" ")+" 0 0").join(" ")} 0 0 0 1 0"/></filter></defs>`}
 function cardSVG(p,fill){
  const r=ratings(p),n=String(p.name||"").toUpperCase(),cid=String(p.id||"").replace(/[^a-zA-Z0-9]/g,"");
@@ -460,7 +462,6 @@ function cardSVG(p,fill){
  <g transform="matrix(0.20667 0 0 0.20667 -32.034 -9.920)">
  <circle cx="845" cy="650" r="285" fill="rgba(90,69,16,.16)"/>${p.photo?`<clipPath id="pc${cid}"><circle cx="845" cy="650" r="285"/></clipPath><image href="${esc(p.photo)}" x="560" y="365" width="570" height="570" preserveAspectRatio="xMidYMid slice" clip-path="url(#pc${cid})"/><circle cx="845" cy="650" r="285" fill="none" stroke="${INK}" stroke-width="8"/>`:`<text x="845" y="${p.guest?700:715}" font-size="${p.guest?170:200}" font-weight="900" text-anchor="middle" opacity=".5">${esc(initials(p.name||"?"))}</text>`}
  <text x="431" y="605" font-size="170" font-weight="900" text-anchor="middle">${p.guest?"–":Math.round(overall(p))}</text>
- <text x="431" y="786" font-size="56" font-weight="900" letter-spacing="4" text-anchor="middle">HF</text>
  <text x="750" y="1255" font-size="${fs.toFixed(1)}" font-weight="900" text-anchor="middle">${esc(n)}</text>
  ${stat("PAC","Speed",420,680,1418)}${stat("SHO","Shooting",420,680,1528)}${stat("PHY","Physical",420,680,1638)}
  ${stat("DRI","Dribbling",822,1085,1418)}${stat("PAS","Passing",822,1085,1528)}${stat("DEF","Defence",822,1085,1638)}
@@ -507,14 +508,14 @@ function teamScore(A,B,R){
  /* lower = fairer. Compares the two rival teams on overall strength, every skill, their best players and how spread-out they are */
  const m=(l,f)=>l.reduce((t,p)=>t+f(p),0)/l.length,sd=(l,f)=>{const u=m(l,f);return Math.sqrt(m(l,p=>(f(p)-u)**2))};
  const O=p=>R.get(p.id).o,top=l=>l.map(O).sort((x,y)=>y-x).slice(0,3),tm=l=>{const t=top(l);return t.reduce((x,y)=>x+y,0)/t.length};
- let sc=Math.abs(m(A,O)-m(B,O))*10;
- SKILLS.forEach(k=>{sc+=Math.abs(m(A,p=>R.get(p.id).r[k])-m(B,p=>R.get(p.id).r[k]))*2.5});
+ let sc=Math.abs(m(A,O)-m(B,O))*10*(BALANCE.overall/100);
+ SKILLS.forEach(k=>{sc+=Math.abs(m(A,p=>R.get(p.id).r[k])-m(B,p=>R.get(p.id).r[k]))*2.5*(BALANCE.skill/100)});
  sc+=Math.abs(tm(A)-tm(B))*1.5+Math.abs(sd(A,O)-sd(B,O))*.8;
  return sc}
 function generateTeams(){
  const ps=db.players.filter(p=>db.week.available.includes(p.id));
  if(ps.length<2){toast("You need at least 2 available players.","error");return}
- const R=new Map(ps.map(p=>[p.id,{r:ratings(p),o:overall(p)}])),n=ps.length,small=Math.floor(n/2);
+ const R=new Map(ps.map(p=>{if(p.guest){const r=Object.fromEntries(SKILLS.map(k=>[k,BALANCE.guest]));return [p.id,{r,o:BALANCE.guest}]}return [p.id,{r:ratings(p),o:overall(p)}]})),n=ps.length,small=Math.floor(n/2);
  const key=(a,b)=>{const x=a.map(p=>p.id).sort().join(),y=b.map(p=>p.id).sort().join();return x<y?x+"|"+y:y+"|"+x};
  const cur=db.week.teams?key(db.week.teams.a.map(id=>({id})),db.week.teams.b.map(id=>({id}))):null;
  const found=new Map();
@@ -625,20 +626,24 @@ function saveMatch(){if(!db.week.teams)return;let exists=db.history.some(h=>h.da
  run("match",()=>sb.from("matches").insert({id:m.id,match_date:m.date,teams:m.teams}))}
 function historyView(){
  const nm=ids=>ids.map(id=>db.players.find(p=>p.id===id)?.name||"Removed player"),chips=l=>l.map(n=>`<span class="chip">${esc(n)}</span>`).join("");
- const body=db.history.length?db.history.map((h,i)=>{const a=nm(h.teams.a),b=nm(h.teams.b),has=h.scoreA!=="",wa=has&&h.scoreA>h.scoreB,wb=has&&h.scoreB>h.scoreA;
+ const years=[...new Set(db.history.map(h=>h.date.slice(0,4)))].sort((a,b)=>b.localeCompare(a));
+ let historyFilter=window.historyFilter||"all";
+ const visible=db.history.filter(h=>historyFilter==="all"||h.date.startsWith(historyFilter));
+ const body=visible.length?visible.map((h,i)=>{const a=nm(h.teams.a),b=nm(h.teams.b),has=h.scoreA!=="",wa=has&&h.scoreA>h.scoreB,wb=has&&h.scoreB>h.scoreA;
   return `<div class="hcard" style="--i:${i}"><div class="hhead"><div><div class="hdate">${esc(matchLabel(h.date,true))}</div><div class="muted small">${a.length} vs ${b.length} players</div></div><div class="hscore ${has?"":"pending"}">${has?`<span class="${wa?"win":""}">${esc(h.scoreA)}</span><em>–</em><span class="${wb?"win":""}">${esc(h.scoreB)}</span>`:"Score pending"}</div></div>${potmBanner(h)}<div class="hteams"><div><div class="hlabel a">Team A${wa?" · Winner":""}</div><div class="chips">${chipsFor(h,h.teams.a)}</div></div><div><div class="hlabel b">Team B${wb?" · Winner":""}</div><div class="chips">${chipsFor(h,h.teams.b)}</div></div></div>${ratingStatus(h)}<div class="actions">${rateButton(h)}</div></div>`}).join(""):'<div class="empty"><div style="font-size:42px">🏆</div><b style="color:var(--navy);font-size:18px">No matches saved yet</b><div>Generate and save your first lineup.</div></div>';
- return `<div class="page-head"><div><h2>Match history</h2><p class="muted small">Scores and match records are managed by the administrator.</p></div></div><div class="hlist">${body}</div>`}
+ return `<div class="page-head"><div><h2>Match history</h2><p class="muted small">Saved scores, team compositions and player ratings.</p></div><div class="toolbar" style="margin:0"><select id="historyYear" onchange="window.historyFilter=this.value;render('history')"><option value="all" ${historyFilter==="all"?"selected":""}>All years</option>${years.map(y=>`<option value="${y}" ${historyFilter===y?"selected":""}>${y}</option>`).join("")}</select></div></div><div class="hlist">${body}</div>`}
 
 function requireLogin(msg){if(currentUser())return true;closeModal();showAuth("login",{note:msg||"Please sign in first.",type:"error"});return false}
 function openPlayer(p=null){
  if(!p||!requireLogin("Please sign in to rate players."))return;
  const own=isMine(p),me=myPlayer(),cur=ratings(p),vals=own?cur:(p.myVote||cur),n=p.nVotes||0;
- const info=own?`These are your ratings. You can't change them yourself — your overall rating is calculated from the average skills the other players gave you, weighted: PAS 25%, DRI 25%, DEF 5%, PHY 15%, PAC 15%, SHO 15% (${n?n+" rating"+(n===1?"":"s")+" so far":"nobody has rated you yet"}).`
+ const info=own?`Your overall rating is calculated from the ratings given by other players (${n?n+" rating"+(n===1?"":"s")+" so far":"nobody has rated you yet"}).`
   :`Give your own rating for each attribute. The overall rating is calculated from everyone's average ratings, weighted: PAS 25%, DRI 25%, DEF 5%, PHY 15%, PAC 15%, SHO 15% (${n?n+" so far, currently "+Math.round(overall(p)):"nobody has rated this player yet"}).${p.myVote?" You can change your rating at any time.":""}`;
  document.getElementById("modalbox").innerHTML=`<h2>${own?"My card":"Rate player"}</h2>
  <form id="playerForm" class="formgrid">
   <label class="wide">Full name<input type="text" id="pname" readonly tabindex="-1" maxlength="50" value="${esc(p.name)}" style="background:var(--ice,#e9f1f6);color:var(--muted);cursor:not-allowed"></label>
   ${own?`<div class="wide"><strong>Profile picture</strong><div class="muted small" style="margin-bottom:8px">Shown on your player card and next to your name.</div><div class="photo-edit"><div class="photo-prev" id="photoPrev">${p.photo?`<img src="${esc(p.photo)}" alt="">`:esc(initials(p.name))}</div><input type="file" id="photoFile" accept="image/*" hidden><button type="button" class="secondary" id="photoBtn" onclick="document.getElementById('photoFile').click()">${p.photo?"Change picture":"Add picture"}</button><button type="button" class="ghost" id="photoRm" ${p.photo?"":"hidden"} onclick="savePhoto('${p.id}',null)">Remove picture</button></div></div>`:""}
+  ${own?`<label>Preferred position<select id="p_position">${POSITIONS.map(x=>`<option value="${x}" ${p.preferredPosition===x?"selected":""}>${x}</option>`).join("")}</select></label><label>Shirt number<input type="number" id="p_shirt" min="1" max="99" value="${esc(p.shirtNumber||"")}" placeholder="Optional"></label><label class="wide">Player bio<textarea id="p_bio" maxlength="240" rows="3" style="resize:vertical" placeholder="Strengths, role or a short introduction">${esc(p.bio||"")}</textarea></label>`:""}
   <div class="wide"><strong>${own?"Your ratings (1–99)":"Your rating (1–99)"}</strong><div class="muted small">${info}</div></div>
   <div class="skills wide">${SKILLS.map(s=>own?`<div class="skillrow"><b>${SK_ABBR[s]}<small style="display:block;font-weight:600;color:var(--muted);font-size:11px">${s}</small></b><input type="range" min="1" max="99" value="${Math.round(vals[s]||50)}" disabled><input type="number" value="${Math.round(vals[s]||50)}" disabled></div>`:`<div class="skillrow"><b>${SK_ABBR[s]}<small style="display:block;font-weight:600;color:var(--muted);font-size:11px">${s}</small></b><input type="range" min="1" max="99" value="${Math.round(vals[s]||50)}" oninput="this.nextElementSibling.value=this.value"><input type="number" min="1" max="99" step="1" required id="p_${s}" value="${Math.round(vals[s]||50)}" oninput="this.previousElementSibling.value=this.value"></div>`).join("")}</div>
   <div class="wide actions"><button type="submit">${own?"Done":"Save my rating"}</button>${own?"":`<button type="button" class="secondary" onclick="closeModal()">Cancel</button>`}</div>
@@ -649,7 +654,10 @@ function openPlayer(p=null){
  document.getElementById("playerForm").onsubmit=async e=>{
   e.preventDefault();
   if(!requireLogin("Your session ended. Please sign in again."))return;
-  if(own){closeModal();render("players");return}
+  if(own){const shirt=document.getElementById("p_shirt").value.trim(),shirtNumber=shirt===""?null:Number(shirt);
+   if(shirtNumber!==null&&(!Number.isInteger(shirtNumber)||shirtNumber<1||shirtNumber>99)){toast("Shirt number must be from 1 to 99","error");return}
+   const profile={preferred_position:document.getElementById("p_position").value,shirt_number:shirtNumber,bio:document.getElementById("p_bio").value.trim()};
+   closeModal();const ok=await run("profile",()=>sb.from("players").update(profile).eq("id",p.id));if(ok){Object.assign(p,{preferredPosition:profile.preferred_position,shirtNumber:profile.shirt_number,bio:profile.bio});toast("Profile settings saved");render("players")}return}
   if(!me){toast("Your own player card wasn't found. Please reload the page.","error");return}
   const v={};
   for(const s of SKILLS){const x=Number(document.getElementById("p_"+s).value);if(!Number.isInteger(x)||x<1||x>99){alert("Each attribute must be a whole number from 1 to 99.");return}v[s]=x}
@@ -696,11 +704,11 @@ function removePlayer(id){if(!requireLogin("Please sign in to remove players."))
 function shareTeams(){let t=db.week.teams;if(!t)return;let team=x=>x.map(id=>{let p=db.players.find(p=>p.id===id);return p?.name||"?"}).join("\n");let msg=`⚽ WEEKLY FOOTBALL — ${matchLabel(db.week.date)}\n\n🟢 TEAM A\n${team(t.a)}\n\n🔵 TEAM B\n${team(t.b)}\n\nGood game everyone!`;window.open("https://wa.me/?text="+encodeURIComponent(msg),"_blank")}
 function shareAvailability(){let names=db.players.filter(p=>db.week.available.includes(p.id)).map(p=>p.name);let msg=`⚽ FOOTBALL AVAILABILITY — ${matchLabel(db.week.date)}\n${names.length} players available:\n${names.map((n,i)=>`${i+1}. ${n}`).join("\n")}\n\nPlease confirm if you haven't yet.`;window.open("https://wa.me/?text="+encodeURIComponent(msg),"_blank")}
 /* ---------- End-of-match ratings (1–10) ---------- */
-function matchEnd(h){const [y,m,d]=h.date.split("-").map(Number);return new Date(y,m-1,d,mHour(),mMin()).getTime()+MATCH_MINUTES*60000}
+function matchEnd(h){const [y,m,d]=h.date.split("-").map(Number);return new Date(y,m-1,d,mHour(),mMin()).getTime()+BALANCE.duration*60000}
 function fmtEnd(h){return new Date(matchEnd(h)).toLocaleString("en-GB",{weekday:"short",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}
 function myPlayer(){const u=currentUser();return u?db.players.find(p=>p.userId===u.id)||null:null}
 function participants(h){return [...h.teams.a,...h.teams.b].filter(id=>db.players.some(p=>p.id===id))}
-function rateOpen(h,now=Date.now()){const e=matchEnd(h);return now>=e&&now<e+RATE_WINDOW_H*3600000}
+function rateOpen(h,now=Date.now()){const e=matchEnd(h);return now>=e&&now<e+BALANCE.ratingWindow*3600000}
 function myTargets(h,me){const mine=h.teams.a.includes(me.id)?h.teams.a:h.teams.b,all=participants(h).filter(id=>id!==me.id);return all.sort((x,y)=>mine.includes(y)-mine.includes(x))}
 function myRatingDone(h,me){const r=h.myRatings||{},t=myTargets(h,me);return t.length>0&&t.every(id=>Number.isInteger(r[id]))}
 function pendingRatings(){const me=myPlayer();if(!me)return[];return db.history.filter(h=>participants(h).includes(me.id)&&rateOpen(h)&&myTargets(h,me).length&&!myRatingDone(h,me))}
@@ -855,7 +863,7 @@ async function loadAll(){
   sb.from("player_ratings").select("*")]);
  const bad=q.find(r=>r.error);if(bad)throw bad.error;
  const [pl,wk,av,mt,st,vc,mr,ps,pr]=q.map(r=>r.data);
- const players=(pl||[]).map(r=>({id:r.id,userId:r.user_id,name:r.name,guest:r.guest,base:r.base||undefined,override:r.rating_override||undefined,votes:r.votes||{},addedBy:r.added_by,photo:r.photo||null}));
+ const players=(pl||[]).map(r=>({id:r.id,userId:r.user_id,name:r.name,guest:r.guest,base:r.base||undefined,override:r.rating_override||undefined,votes:r.votes||{},addedBy:r.added_by,photo:r.photo||null,preferredPosition:r.preferred_position||"Any",shirtNumber:r.shirt_number||null,bio:r.bio||""}));
  const mine=sessionUser&&players.find(p=>p.userId===sessionUser.id);
  players.forEach(p=>{const s=(ps||[]).find(x=>x.target_id===p.id);
   if(s){p.votes={_avg:Object.fromEntries(SKILLS.map(k=>[k,Number(s[SK_COL[k]])]))};p.nVotes=s.votes}else{p.votes={};p.nVotes=0}
