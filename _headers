@@ -1,7 +1,5 @@
 /sw.js
   Cache-Control: no-cache
-/Index.html
-  Cache-Control: no-cache
 /index.html
   Cache-Control: no-cache
 /manifest.webmanifest

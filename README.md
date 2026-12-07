@@ -1,10 +1,10 @@
 # Football Organisation
 
-Static PWA (`Index.html`) + Supabase (database, auth, push edge function).
+Static PWA (`index.html`) + Supabase (database, auth, push edge function).
 
 ## Structure
 ```
-Index.html                      the whole app (HTML + CSS + JS)
+index.html                      the whole app (HTML + CSS + JS; lowercase for case-sensitive hosts)
 sw.js, manifest.webmanifest     offline / installable app + push display
 _headers, _redirects            Netlify/Cloudflare hosting rules
 icons/, blow.mp3                assets
@@ -16,7 +16,8 @@ supabase/functions/send-push/   edge function that sends the reminders
 1. Supabase -> Authentication -> Users -> **Add user**: `hleague@hla-admin.com` + your password, tick *Auto Confirm User*.
 2. Supabase -> SQL Editor -> paste `data.sql` -> **Run** (safe to run again; check table at the bottom).
 3. Deploy the `send-push` function and set its secrets: `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`.
-4. Upload the folder to your host.
+4. Deploy the project root to your host. For Vercel, use the folder containing `index.html`,
+   select the **Other** framework preset, and leave the build command empty.
 
 ## Reset an existing platform
 To clear the app and start fresh, back up anything you may need, then run `reset_app_data.sql`
@@ -31,5 +32,5 @@ update that email inside `reset_app_data.sql` first if you changed it.
 
 ## Changing the admin email
 Change the email of the admin user in Supabase -> Authentication -> Users, then update `ADMIN_EMAIL`
-in `Index.html`. For a new setup or an unset admin account, keep the `admin_email` value in `data.sql`
+in `index.html`. For a new setup or an unset admin account, keep the `admin_email` value in `data.sql`
 in sync; once the `admin_user` row is configured, admin rights follow the account ID.

@@ -1,8 +1,8 @@
 /* Football Organisation — service worker.
    Goal: always show the NEWEST version of the app when online, and still open when offline.
    It never stores anything from Supabase or other websites (so logins and data are never cached). */
-const CACHE = "hf-league-v4";            // change this number if you ever want to force a full refresh
-const FILES = ["./", "./Index.html", "./manifest.webmanifest", "./icons/icon-192.png", "./icons/icon-512.png", "./blow.mp3"];
+const CACHE = "hf-league-v5";            // change this number if you ever want to force a full refresh
+const FILES = ["./", "./index.html", "./manifest.webmanifest", "./icons/icon-192.png", "./icons/icon-512.png", "./blow.mp3"];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).catch(() => {}));
@@ -23,7 +23,7 @@ self.addEventListener("fetch", e => {
     fetch(req).then(res => {                                                  // network first = always fresh
       if (res && res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); }
       return res;
-    }).catch(() => caches.match(req).then(hit => hit || caches.match("./Index.html")))
+    }).catch(() => caches.match(req).then(hit => hit || caches.match("./index.html")))
   );
 });
 
@@ -37,13 +37,13 @@ self.addEventListener("push", e => {
     renotify: true,
     icon: "./icons/icon-192.png",
     badge: "./icons/icon-192.png",
-    data: { url: d.url || "./Index.html" }
+    data: { url: d.url || "./index.html" }
   }));
 });
 
 self.addEventListener("notificationclick", e => {
   e.notification.close();
-  const url = (e.notification.data && e.notification.data.url) || "./Index.html";
+  const url = (e.notification.data && e.notification.data.url) || "./index.html";
   e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(list => {
     for (const c of list) { if ("focus" in c) return c.focus(); }
     return self.clients.openWindow(url);

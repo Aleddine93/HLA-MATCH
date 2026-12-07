@@ -2,7 +2,7 @@
   "name": "Football Organisation",
   "short_name": "Football Org",
   "description": "Weekly football: availability, teams, history and ratings.",
-  "start_url": "./Index.html",
+  "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
