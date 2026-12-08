@@ -1,7 +1,8 @@
 {
-  "name": "Football Organisation",
+  "name": "Organisation Football",
   "short_name": "Football Org",
-  "description": "Weekly football: availability, teams, history and ratings.",
+  "description": "Football hebdomadaire : disponibilités, équipes, historique et notes.",
+  "lang": "fr",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

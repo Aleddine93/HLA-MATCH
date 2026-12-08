@@ -88,7 +88,7 @@ Deno.serve(async (req) => {
   /* manual test: invoke with {"test":true} to send a test notification to every subscribed device */
   if (body.test) {
     for (const uid of subsByUser.keys()) {
-      await pushTo(uid, { title: "🔔 Football Organisation test", body: "Background notifications work!", tag: "hf-test" });
+      await pushTo(uid, { title: "🔔 Test Organisation Football", body: "Les notifications en arrière-plan fonctionnent !", tag: "hf-test" });
     }
     return Response.json(out);
   }
@@ -107,8 +107,8 @@ Deno.serve(async (req) => {
       tasks.push({
         key: `avail:${date}:${p.user_id}`, userId: p.user_id,
         payload: {
-          title: `📅 Match in ${hrs === 1 ? "1 hour" : hrs + " hours"} — are you playing?`,
-          body: "Open Football Organisation to confirm or change your availability.", tag: "avail-" + date,
+          title: `📅 Match dans ${hrs === 1 ? "1 heure" : hrs + " heures"} — jouez-vous ?`,
+          body: "Ouvrez Organisation Football pour confirmer ou modifier votre disponibilité.", tag: "avail-" + date,
         },
       });
     }
@@ -127,7 +127,7 @@ Deno.serve(async (req) => {
       if (!p.user_id || !ids.has(p.id) || done.has(p.id)) continue;
       tasks.push({
         key: `rate:${m.id}:${p.user_id}`, userId: p.user_id,
-        payload: { title: "⏱ Full time!", body: "The match is over — rate the players from 1 to 10.", tag: "rate-" + m.id },
+        payload: { title: "⏱ Fin du match !", body: "Le match est terminé — notez les joueurs de 1 à 10.", tag: "rate-" + m.id },
       });
     }
   }
