@@ -1,11 +1,12 @@
 /* Football Organisation — service worker.
-   Goal: always show the NEWEST version of the app when online, and still open when offline.
+   Goal: open instantly from the device cache, then quietly fetch the newest version in the background
+   (the page shows an "Actualiser" bar when a newer version was found). Works offline too.
    It never stores anything from Supabase or other websites (so logins and data are never cached). */
-const CACHE = "hf-league-v7";            // change this number if you ever want to force a full refresh
-const FILES = ["./", "./index.html", "./manifest.webmanifest", "./icons/logo.svg?v=2", "./icons/wordmark.svg", "./icons/icon-32.png?v=2", "./icons/icon-192.png?v=2", "./icons/icon-512.png?v=2", "./icons/icon-maskable-192.png?v=2", "./icons/icon-maskable-512.png?v=2", "./icons/apple-touch-icon.png?v=2", "./blow.mp3"];
+const CACHE = "hf-league-v8";            // change this number if you ever want to force a full refresh
+const FILES = ["./", "./index.html", "./manifest.webmanifest", "./vendor/supabase.min.js?v=1", "./assets/card-bg.webp?v=1", "./icons/logo.svg?v=2", "./icons/wordmark.svg", "./icons/icon-32.png?v=2", "./icons/icon-192.png?v=2", "./icons/icon-512.png?v=2", "./icons/icon-maskable-192.png?v=2", "./icons/icon-maskable-512.png?v=2", "./icons/apple-touch-icon.png?v=2", "./blow.mp3"];
 
 self.addEventListener("install", e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).catch(() => {}));
+  e.waitUntil(caches.open(CACHE).then(c => Promise.all(FILES.map(f => c.add(f).catch(() => {})))));
   self.skipWaiting();
 });
 
@@ -16,15 +17,30 @@ self.addEventListener("activate", e => {
   );
 });
 
+function tellClients(msg) {
+  return self.clients.matchAll({ includeUncontrolled: true }).then(list => list.forEach(c => c.postMessage(msg)));
+}
+
 self.addEventListener("fetch", e => {
   const req = e.request, url = new URL(req.url);
   if (req.method !== "GET" || url.origin !== self.location.origin) return;   // leave Supabase / CDNs alone
-  e.respondWith(
-    fetch(req).then(res => {                                                  // network first = always fresh
-      if (res && res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); }
+  if (url.pathname.endsWith("/sw.js")) return;                              // the browser updates the worker itself
+  const isPage = req.mode === "navigate" || url.pathname.endsWith("/") || url.pathname.endsWith("/index.html");
+  e.respondWith((async () => {
+    const cache = await caches.open(CACHE);
+    const hit = (await cache.match(req)) || (req.mode === "navigate" ? await cache.match("./index.html") : undefined);
+    const net = fetch(req).then(res => {                                     // revalidate in the background
+      if (res && res.ok) {
+        const copy = res.clone();
+        cache.put(req, copy);
+        if (isPage && hit && (hit.headers.get("etag") !== res.headers.get("etag") || hit.headers.get("last-modified") !== res.headers.get("last-modified"))) tellClients({ type: "hf-update" });
+      }
       return res;
-    }).catch(() => caches.match(req).then(hit => hit || caches.match("./index.html")))
-  );
+    }).catch(() => null);
+    if (hit) { e.waitUntil(net); return hit; }                               // cache first = instant open
+    const res = await net;
+    return res || (await cache.match("./index.html")) || Response.error();
+  })());
 });
 
 /* ---- Background push: the server sends these even when the app is closed ---- */
